@@ -2,11 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/constant.dart';
 import '../services/BaseURL.dart';
 import 'BottomNavScreen.dart';
 import 'ForgotPassword.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -17,8 +19,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  late var userEmailController = TextEditingController(text: 'administrator');
-  late var passwordController = TextEditingController(text: 'qerp@123');
+  late var userEmailController = TextEditingController();
+  late var passwordController = TextEditingController();
   Color darkBlue = Color.fromARGB(255, 18, 32, 47);
   bool checkTerms = false;
   bool _isPasswordVisible = false;
@@ -93,11 +95,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
         print(getToken);
         print(strUserID);
+
+
+        var now = DateTime.now();
+        var formatter = DateFormat('yyyy-MM-dd h:mm a');
+        String loginTime = formatter.format(now);
+        print(loginTime);
+
         SharedPreferences prefs = await SharedPreferences.getInstance();
         prefs.setString('userToken', getToken.toString());
         prefs.setString('strUserID', strUserID.toString());
         prefs.setString('company', "QMI Mobile App");
-       Navigator.pushAndRemoveUntil(
+        prefs.setString('loginTime', loginTime.toString());
+        Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(builder: (context) => BottomNavScreen()),
             ModalRoute.withName("/HOME"));
@@ -186,7 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Padding(
                         padding: EdgeInsets.only(top: 0, left: 0),
                         child: Text(
-                          "Login Your Account",
+                          AppLocalizations.of(context)?.login??'',
                           style: TextStyle(
                             fontSize: 20,
                             color: Colors.black,
@@ -203,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: InputDecoration(
                               border: OutlineInputBorder(
                                   borderSide: BorderSide(color: appColor)),
-                              labelText: 'Email'),
+                              labelText: AppLocalizations.of(context)?.email),
                         ),
                       ),
                       const SizedBox(height: 20.0),
@@ -230,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             border: OutlineInputBorder(
                               borderSide: BorderSide(color: appColor),
                             ),
-                            labelText: 'Password',
+                            labelText: AppLocalizations.of(context)?.password,
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _isPasswordVisible
@@ -251,37 +261,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Theme(
-                            data: ThemeData(
-                                unselectedWidgetColor: Colors.blueAccent),
-                            child: Expanded(
-                                child: CheckboxListTile(
-                              checkColor: Colors.blueAccent,
-                              activeColor: Colors.transparent,
-                              title: Text(
-                                "Remember me",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: Colors.black,
-                                  fontFamily: 'Mulish',
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              value: checkTerms,
-                              onChanged: (newValue) {
-                                setState(() {
-                                  checkTerms = newValue ?? true;
-                                });
-                              },
-                              controlAffinity: ListTileControlAffinity
-                                  .leading, //  <-- leading Checkbox
-                            )),
-                          ),
+
                           Padding(
                             padding: EdgeInsets.only(right: 15),
                             child: TextButton(
-                              child: const Text(
-                                'Forgot Password?',
+                              child:  Text(
+                                AppLocalizations.of(context)?.forgot_password??'',
                                 style: TextStyle(
                                   fontSize: 15,
                                   color: appColor,
@@ -308,7 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           height: 45,
                           child: ElevatedButton(
                             child: Text(
-                              'Login',
+                              AppLocalizations.of(context)?.login??'',
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.white,
@@ -330,42 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5, bottom: 40),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Text("New Member?",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: Colors.black,
-                                  fontFamily: 'Mulish',
-                                  fontWeight: FontWeight.w700,
-                                )),
-                            Padding(
-                              padding: EdgeInsets.only(left: 5),
-                              child: TextButton(
-                                child: const Text(
-                                  'Register Now',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: Colors.blueAccent,
-                                    fontFamily: 'Mulish',
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                onPressed: () {
-                                 /* Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              RegisterScreen()));*/
-                                },
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
+
                     ]),
                   ),
                 ),

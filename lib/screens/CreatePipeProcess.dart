@@ -15,6 +15,8 @@ import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 
 class CreatePipeProcess extends StatefulWidget {
@@ -43,20 +45,20 @@ class _CreatePipeProcess extends State<CreatePipeProcess> {
   late var currentStageQty = TextEditingController();
   late var nextStageQty = TextEditingController();
   String initialValue = '99';
-  String userTypeId = 'Pipe Number';
+  String userTypeId = 'Select Pipe Number';
   var itemListName = [
     '99',
 
   ];
 
   var itemListId = [
-    'Pipe Number',
+    'Select Pipe Number',
 
   ];
 
 
   String initialNext = '99';
-  String nextId = 'Next Stage';
+  String nextId = 'Select Next Stage';
   var nextListName = [
     '99',
     '98',
@@ -69,7 +71,7 @@ class _CreatePipeProcess extends State<CreatePipeProcess> {
   ];
 
   var nextListId = [
-    'Next Stage',
+    'Select Next Stage',
     'Initial',
     'Spiral',
     'Repair',
@@ -249,7 +251,7 @@ class _CreatePipeProcess extends State<CreatePipeProcess> {
                   ),
                 )),
             title: Text(
-              'Pipe Process',
+              AppLocalizations.of(context)?.pipe_process??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -404,8 +406,8 @@ class _CreatePipeProcess extends State<CreatePipeProcess> {
                                 width: double.infinity,
                                 height: 45,
                                 child: ElevatedButton(
-                                  child: const Text(
-                                    'Update',
+                                  child:  Text(
+                                    AppLocalizations.of(context)?.update??'',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,

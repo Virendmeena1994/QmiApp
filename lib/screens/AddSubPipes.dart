@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 class AddSubPipes extends StatefulWidget {
   List<Map<String, dynamic>> itemData = [];
@@ -57,7 +59,7 @@ class _AddSubPipes extends State<AddSubPipes> {
 
       pipeNumber.text=itemData[itemNumber]['sub_pipe_no'];
       pipeLength.text=itemData[itemNumber]['length'].toString();
-      pipeweight.text=itemData[itemNumber]['weight'].toString();
+     // pipeweight.text=itemData[itemNumber]['weight'].toString();
 
     }
     setState(() {});
@@ -89,7 +91,7 @@ class _AddSubPipes extends State<AddSubPipes> {
                   ),
                 )),
             title: Text(
-              'Sub Pipes',
+              AppLocalizations.of(context)?.sub_pipe??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -141,7 +143,7 @@ class _AddSubPipes extends State<AddSubPipes> {
                             ),
                           ),
 
-                          const SizedBox(height: 20.0),
+                         /* const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
@@ -152,7 +154,7 @@ class _AddSubPipes extends State<AddSubPipes> {
                                   ),
                                   labelText: 'Pipe Weight'),
                             ),
-                          ),
+                          ),*/
                           Padding(
                             padding: EdgeInsets.only(top: 30),
                             child: Container(
@@ -160,8 +162,8 @@ class _AddSubPipes extends State<AddSubPipes> {
                               width: double.infinity,
                               height: 45,
                               child: ElevatedButton(
-                                child: const Text(
-                                  'Save',
+                                child:  Text(
+                                  AppLocalizations.of(context)?.save??'',
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.white,
@@ -181,7 +183,7 @@ class _AddSubPipes extends State<AddSubPipes> {
                                     if(i==index){
                                       (itemData[i]['sub_pipe_no']=pipeNumber.text);
                                       (itemData[i]['length']=pipeLength.text);
-                                      (itemData[i]['weight']=pipeweight.text);
+                                   //   (itemData[i]['weight']=pipeweight.text);
                                     }
                                   }
 

@@ -8,12 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
+import 'package:qmi_app/models/ProjectModel.dart';
 import 'package:qmi_app/screens/AddRawMaterailCoil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 
 class CreatePipeManufacturing extends StatefulWidget {
@@ -33,6 +37,7 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
   String strLoginId = "";
   String strLoginUserType = "";
   DateTime selectedDate = DateTime.now();
+  DateTime selectedEndDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Select Date';
   String endDate = 'End Date';
@@ -43,18 +48,44 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
   late var itemName = TextEditingController();
   late var newPipeNumber = TextEditingController();
   late var lastPipeNumber = TextEditingController();
-  String initialValue = '99';
-  String userTypeId = 'Pipe Length';
+  late var pipeLength = TextEditingController();
+
+  late var uNumber = TextEditingController();
+  late var pipeBody = TextEditingController();
+  late var pipeTe = TextEditingController();
+  late var pipePD = TextEditingController();
+  late var pipeOD = TextEditingController();
+  late var pipeRA = TextEditingController();
+
+  String initialValue = 'Select Pipe Size';
+  String userTypeId = '99';
   var itemListName = [
-    '99',
+    'Select Pipe Size',
 
   ];
 
   var itemListId = [
-    'Pipe Length',
+    '99',
 
   ];
+
+  String initialProject = 'Select Project';
+  String projetId = '99';
+  var projectListName = [
+    'Select Project',
+
+  ];
+
+  var projectListId = [
+    '99',
+
+  ];
+
+
+
+
   ItemGroupModel? itemGroupModel;
+  ProjectModel? projectModel;
 
   void _addRow() {
     // Built in Flutter Method.
@@ -63,16 +94,18 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
         "coil_no": "",
         "heat_no": "",
         "avl_qty": "",
+        "qty_used": "",
       });
 
       _rowList.clear();
       setState(() {
-        for (int i = 0; i < itemData.length; i++) {
+        int rowPosition=0;
+        for ( int i = 0; i < itemData.length; i++) {
+          rowPosition=i;
           _rowList.add(DataRow(cells: <DataCell>[
-            DataCell(Center(child: Text(i.toString()))), //s sno
+           // DataCell(Center(child: Text(i.toString()))), //s sno
             DataCell(Center(child: Text(itemData[i]['coil_no']))),
-            DataCell(Center(child: Text(itemData[i]['heat_no']))),
-            DataCell(Center(child: Text(itemData[i]['avl_qty']))),
+            DataCell(Center(child: Text(itemData[i]['qty_used']))),
             DataCell(showEditIcon: true, onTap: () async {
 
               SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -90,13 +123,37 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                 });
               });
             }, Center(child: Text('Edit'))),
+
+
           ]));
+
         }
+        openPopup(rowPosition);
+
         print(_rowList.length);
+
       });
+
 
     });
   }
+
+   openPopup(int index) async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     prefs.setBool('editAddOn', false);
+     prefs.setBool('createAddOn', true);
+     Navigator.push(
+       context,
+       MaterialPageRoute(
+         builder: (context) =>
+             AddRawMaterailCoil(itemData: itemData, index: index),
+       ),
+     ).then((value) {
+       setState(() {
+         updateList(index);
+       });
+     });
+   }
   updateList(int position) {
     print(itemData);
 
@@ -104,10 +161,10 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
       _rowList.clear();
       for (int i = 0; i < itemData.length; i++) {
         _rowList.add(DataRow(cells: <DataCell>[
-          DataCell(Center(child: Text(i.toString()))), //s sno
+        //  DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['coil_no']))),
-          DataCell(Center(child: Text(itemData[i]['heat_no']))),
-          DataCell(Center(child: Text(itemData[i]['avl_qty']))),
+        //  DataCell(Center(child: Text(itemData[i]['heat_no']))),
+          DataCell(Center(child: Text(itemData[i]['qty_used']))),
           DataCell(showEditIcon: true, onTap: () async {
 
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -141,14 +198,36 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
+        transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd,]);
         print(transactionDate.toString());
         if(status==1){
-          fromDate = transactionDate.toString();
+          String strfrom=DateFormat('hh:mm:ss').format(DateTime.now());
+          fromDate = transactionDate.toString()+" "+strfrom;
         }
         else{
-          endDate = transactionDate.toString();
+          String strEnd=DateFormat('hh:mm:ss').format(DateTime.now());
+          endDate = transactionDate.toString()+" "+strEnd;
         }
+
+
+      });
+    }
+  }
+
+
+  Future<void> _selectEndDate(BuildContext context, int status) async {
+    final DateTime? picked = await showDatePicker(
+        context: context,
+        initialDate: selectedEndDate,
+        firstDate: DateTime(2015, 8),
+        lastDate: DateTime(2101));
+    if (picked != null && picked != selectedEndDate) {
+      setState(() {
+        selectedEndDate = picked;
+       // transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd,]);
+       // print(transactionDate.toString());
+        String strEnd=DateFormat('hh:mm:ss').format(DateTime.now());
+        endDate = formatDate(selectedEndDate, [yyyy, '-', mm, '-', dd,]).toString()+" "+strEnd;
 
 
       });
@@ -169,6 +248,7 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
     strUserID= prefs.getString('strUserID')??'';
     gettingItemValues();
     getItemCode();
+    getProjects();
     setState(() {
 
     });
@@ -230,7 +310,33 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
     }
   }
 
-
+  Future<void> getProjects() async {
+    print(BaseURL.getProjects + 'sid=' + strToken);
+    Dio dio = Dio();
+    Response response = await dio.get(
+      // BaseURL.getItemGroup+'Type=Role&PartyId='+strLoginId,
+      BaseURL.getProjects + 'sid=' + strToken,
+    );
+    try {
+      var resData = response.data['data'];
+      var strStatus = resData['status'];
+      print(strStatus);
+      if (strStatus == 'Success') {
+        projectModel = ProjectModel.fromJson(response.data);
+        setState(() {
+          for (var i = 0; i < projectModel!.data!.response!.length; i++) {
+            projectListName.add(projectModel?.data?.response?[i].label ?? '');
+            projectListId.add(projectModel?.data?.response?[i].value ?? '');
+          }
+        });
+      } else {
+        setState(() {});
+      }
+    } on DioError catch (e) {
+      print(e.response?.data);
+      print(e.response?.headers);
+    }
+  }
 
   Future<void> createItem() async {
 
@@ -254,11 +360,18 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
       "data":{
         "start_time": fromDate,
         "end_time": endDate,
-        "pipe_length": userTypeId,
+        "pipe_length": pipeLength.text,
+        "pipe_size": userTypeId,
         "new_pipe_no": newPipeNumber.text,
+        "u_no": uNumber.text,
+        "pipe_body": pipeBody.text,
+        "pipe_te": pipeTe.text,
+        "pipe_pd": pipePD.text,
+        "pipe_od": pipeOD.text,
+        "pipe_ra": pipeRA.text,
+        "pipe_ra": pipeRA.text,
+        "project": projetId,
         "used_coils": itemData,
-
-
       }
     };
     print(BaseURL.createPipeManufacturing);
@@ -328,7 +441,7 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                   ),
                 )),
             title: Text(
-              'Pipe Manufacturing',
+              AppLocalizations.of(context)?.pipe_manu??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -386,7 +499,7 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                           SizedBox(height: 20,),
                           GestureDetector(
                             onTap: () {
-                              _selectDate(context, 2);
+                              _selectEndDate(context, 2);
                             },
                             child: Padding(
                               padding: EdgeInsets.only(right: 0),
@@ -440,7 +553,7 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
-                              items: itemListId,
+                              items: itemListName,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
@@ -451,13 +564,12 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                               ),
                               onChanged: (value) {
                                 setState(() {
-                                  userTypeId = value.toString();
-                                  for(int i=0;i<itemListId.length;i++){
-                                    if(userTypeId==itemListId[i]){
-                                      initialValue=itemListName[i];
+                                  initialValue = value.toString();
+                                  for(int i=0;i<itemListName.length;i++){
+                                    if(initialValue==itemListName[i]){
+                                      userTypeId=itemListId[i];
                                     }
                                   }
-
                                   print(initialValue);
                                   print(userTypeId);
 
@@ -467,7 +579,60 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
 
                                 });
                               },
-                              selectedItem: userTypeId,
+                              selectedItem: initialValue,
+                            ),
+                          ),
+
+                          SizedBox(height: 20,),
+                          Container(
+
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+
+                                borderRadius: BorderRadius.all(Radius.circular(3))
+                            ),
+                            margin: EdgeInsets.symmetric(horizontal: 0),
+                            child: DropdownSearch<String>(
+                              items: projectListName,
+                              popupProps: PopupProps.menu(
+                                showSearchBox: true,
+                              ),
+                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownDecoratorProps: DropDownDecoratorProps(
+                                textAlignVertical: TextAlignVertical.center,
+
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  initialProject = value.toString();
+                                  for(int i=0;i<projectListName.length;i++){
+                                    if(initialProject==projectListName[i]){
+                                      projetId=projectListId[i];
+                                    }
+                                  }
+                                  print(initialProject);
+                                  print(projetId);
+
+                                  setState(() {
+                                   // itemName.text=initialProject;
+                                  });
+
+                                });
+                              },
+                              selectedItem: initialProject,
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipeLength,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe Length'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -480,6 +645,86 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                                       borderSide: BorderSide(color: kBlackColor)
                                   ),
                                   labelText: 'New Pipe Number'),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: uNumber,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'U.No'),
+                            ),
+                          ),
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipeBody,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe Body'),
+                            ),
+                          ),
+
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipeTe,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe TE'),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipePD,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe PD'),
+                            ),
+                          ),
+
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipeOD,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe OD'),
+                            ),
+                          ),
+
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: pipeRA,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Pipe RA'),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -497,10 +742,10 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                                   child: Column(
                                     children: [
                                       //SizedBox
-                                      const Align(
+                                       Align(
                                         alignment: Alignment.topLeft,
                                         child: Text(
-                                          'Coils',
+                                          AppLocalizations.of(context)?.coils??"",
                                           style: TextStyle(
                                             fontSize: 20,
                                             color: Colors.black,
@@ -525,19 +770,19 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
 
                                               ),
                                               columns: [
-                                                DataColumn(
-                                                  label: Text('No'),
-                                                ),
+                                                // DataColumn(
+                                                //   label: Text('No'),
+                                                // ),
                                                 DataColumn(
                                                   label: Text('Coil'),
                                                 ),
-                                                DataColumn(
+                                                /*DataColumn(
                                                   label: Container(
                                                     child: Text('Heat Nos'),
                                                   ),
-                                                ),
+                                                ),*/
                                                 DataColumn(
-                                                  label: Text('Quantity'),
+                                                  label: Text('Used Qty'),
                                                 ),
 
                                                 DataColumn(
@@ -566,8 +811,8 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                                               height: 40,
                                               width: 110,
                                               child: ElevatedButton(
-                                                child: const Text(
-                                                  'Add',
+                                                child:  Text(
+                                                  AppLocalizations.of(context)?.add??'',
                                                   style: TextStyle(
                                                     fontSize: 15,
                                                     color: Colors.white,
@@ -600,8 +845,8 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                                               height: 40,
                                               width: 110,
                                               child: ElevatedButton(
-                                                child: const Text(
-                                                  'Remove',
+                                                child:  Text(
+                                                  AppLocalizations.of(context)?.remove??'',
                                                   style: TextStyle(
                                                     fontSize: 15,
                                                     color: Colors.white,
@@ -647,8 +892,8 @@ class _CreatePineManufacturing extends State<CreatePipeManufacturing> {
                                 width: double.infinity,
                                 height: 45,
                                 child: ElevatedButton(
-                                  child: const Text(
-                                    'Create',
+                                  child:  Text(
+                                    AppLocalizations.of(context)?.create??'',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,

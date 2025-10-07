@@ -4,14 +4,17 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../Helpers/constant.dart';
 import 'AccountScreen.dart';
 import 'HomeScreen.dart';
 import 'SettingsScreen.dart';
-
+import 'SplashScreen.dart';
+import 'BottomNavScreen.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DrawerItem {
   String title;
@@ -30,62 +33,135 @@ class BottomNavScreen extends StatefulWidget {
   ];*/
 
 
-  final drawerItems = [
-    new DrawerItem("Home", Icons.home_filled),
-    new DrawerItem("Account", Icons.account_balance_wallet_rounded),
-    new DrawerItem("Settings", Icons.settings),
 
-  ];
   @override
   _BottomNavScreen createState() => _BottomNavScreen();
 }
 
 class _BottomNavScreen extends State<BottomNavScreen> {
   GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
+  BuildContext? newcontext;
+
   PageController? pageController;
   int rxIndex = 0;
   final List<String> appBarTitle = ["Home", "My Account", "Add Story","Levels","Leaderboard"];
   var Title = 'Home';
+  var drawerItems = [];
+
+  void checkLang(){
+    final locale = Get.locale;
+
+    if(locale.toString()=='hi'){
+      print("Hindi"+" "+locale.toString());
+       drawerItems = [
+
+        DrawerItem("होम", Icons.home_filled),
+        DrawerItem("लोग आउट", Icons.account_balance_wallet_rounded),
+        DrawerItem("भाषा बदलें", Icons.account_balance_wallet_rounded),
+
+      ];
+    }
+    else{
+      print("English"+" "+locale.toString());
+       drawerItems = [
+
+        DrawerItem("Home", Icons.home_filled),
+        DrawerItem("Logout", Icons.account_balance_wallet_rounded),
+        DrawerItem("Change Language", Icons.account_balance_wallet_rounded),
+
+
+      ];
+    }
+
+  }
 
   int _selectedDrawerIndex = 0;
-
- /* _getDrawerItemWidget(int pos) {
-    switch (pos) {
-      case 0:
-        return new DashboardScreen();
-
-      case 1:
-        return new HomeScreen();
-
-      case 2:
-        return new AccountScreen();
-
-      case 3:
-        return new SettingsScreen();
-
-      default:
-        return new Text("Screen Not Found");
-    }
-  }*/
-
-
-
   _getDrawerItemWidget(int pos) {
     switch (pos) {
       case 0:
         return new HomeScreen();
 
       case 1:
-        return new AccountScreen();
+        return new AlertDialog(
+          title: Text(AppLocalizations.of(context)?.logout??""),
+          content: Text(AppLocalizations.of(context)?.are_you_sure??""),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => BottomNavScreen()),
+                    ModalRoute.withName("/HOME"));
+              },
+              child: Text(AppLocalizations.of(context)?.cancel??""),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+                _performLogout(); // Perform the logout operation
+              },
+              child: Text(AppLocalizations.of(context)?.logout??""),
+            ),
+          ],
+        );
 
       case 2:
-        return new SettingsScreen();
+        return new AlertDialog(
+          title: Text(AppLocalizations.of(context)?.change_lang??""),
+          content: Text(AppLocalizations.of(context)?.are_sure_lan??""),
+          actions: [
+            TextButton(
+              onPressed: () {
+                var locale = Locale('en', 'US');
+                Get.updateLocale(locale);
+                Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => BottomNavScreen()),
+                    ModalRoute.withName("/HOME"));
+              },
+              child: Text(AppLocalizations.of(context)?.english??""),
+            ),
+            TextButton(
+              onPressed: () {
+                var locale = Locale('hi', '');
+                Get.updateLocale(locale);
+                Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => BottomNavScreen()),
+                    ModalRoute.withName("/HOME"));
+              },
+              child: Text(AppLocalizations.of(context)?.hindi??""),
+
+
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => BottomNavScreen()),
+                    ModalRoute.withName("/HOME"));
+              },
+              child: Text(AppLocalizations.of(context)?.cancel??""),
+            ),
+
+          ],
+        );
 
 
       default:
         return new Text("Screen Not Found");
     }
   }
+Future<void> _performLogout() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  prefs.setString('loginTime', '');
+  Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => SplashScreen()),
+      ModalRoute.withName("/HOME"));
+}
+
+
 
   _onSelectItem(int index) {
     setState(() => _selectedDrawerIndex = index);
@@ -94,7 +170,7 @@ class _BottomNavScreen extends State<BottomNavScreen> {
   @override
   void initState() {
     pageController = PageController(initialPage: 0, keepPage: true);
-  //  getStringValuesSF();
+    checkLang();
     super.initState();
   }
   void bottomChange(index) {
@@ -118,10 +194,10 @@ class _BottomNavScreen extends State<BottomNavScreen> {
 
   @override
   Widget build(BuildContext context) {
-
+    newcontext=context;
     var drawerOptions = <Widget>[];
-    for (var i = 0; i < widget.drawerItems.length; i++) {
-      var d = widget.drawerItems[i];
+    for (var i = 0; i < drawerItems.length; i++) {
+      var d = drawerItems[i];
       drawerOptions.add(
           new ListTile(
             leading: new Icon(d.icon),
@@ -133,13 +209,18 @@ class _BottomNavScreen extends State<BottomNavScreen> {
       );
     }
 
+
+
     return Scaffold(
         resizeToAvoidBottomInset: false,
         backgroundColor: Colors.white,
         body: Scaffold(
           key: _scaffoldKey,
           appBar: AppBar(
-            title:  Text(widget.drawerItems[_selectedDrawerIndex].title),
+            title:  Text(drawerItems[_selectedDrawerIndex].title,style: TextStyle(
+                color: Colors.white
+            )),
+            iconTheme: IconThemeData(color: Colors.white),
             backgroundColor: kBlackColor,
             elevation: 1,
           ),
@@ -148,9 +229,9 @@ class _BottomNavScreen extends State<BottomNavScreen> {
               children: <Widget>[
                 Container(
                   height: 300.0,
-                  child: const DrawerHeader(
+                  child:  DrawerHeader(
                     decoration: BoxDecoration(
-                      color: kBlackColor,
+                      color: Colors.white,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -162,152 +243,23 @@ class _BottomNavScreen extends State<BottomNavScreen> {
                               height: 40,
                             ),
 
-                            SizedBox(
-                              height: 8,
-                            ),
-                            Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                    10.0, 0.0, 0.0, 0),
-                                child: Text(
-                                    "Virend meena" ?? 'not found',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                        fontFamily: 'Poppins-Medium'))),
-                            SizedBox(
-                              height: 5,
-                            ),
-                            Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                    15.0, 10.0, 0.0, 0),
-                                child:  Text("Virendmeena1122@gmail.com" ?? 'not found',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.normal,
-                                        color: Color.fromRGBO(
-                                            202, 202, 206, 1.0),
-                                        fontFamily: 'Poppins-Semibold'))),
-                            SizedBox(
-                              height: 26,
-                            ),
+
+
                             Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Column(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('0',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                      FontWeight.bold,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('Sales',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                      FontWeight
-                                                          .normal,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                        ]),
-                                    Column(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('0',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                      FontWeight.bold,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('Orders',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                      FontWeight
-                                                          .normal,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                        ]),
-                                    Column(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('0',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                      FontWeight.bold,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                          Padding(
-                                              padding:
-                                              EdgeInsets.fromLTRB(
-                                                  15.0, 0.0, 0.0, 0),
-                                              child: Text('Items',
-                                                  textAlign:
-                                                  TextAlign.center,
-                                                  style: TextStyle(
-                                                      fontSize: 15,
-                                                      fontWeight:
-                                                      FontWeight
-                                                          .normal,
-                                                      color: Colors.white,
-                                                      fontFamily:
-                                                      'Poppins-Semibold'))),
-                                        ]),
-                                  ]),
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding:  EdgeInsets.only(top: 30),
+                                child: Container(
+                                  width: 120,
+                                  height: 120,
+                                  decoration:  BoxDecoration(
+                                    image: DecorationImage(
+                                      image: AssetImage("assets/images/logo.png"),
+                                      fit: BoxFit.fill,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),

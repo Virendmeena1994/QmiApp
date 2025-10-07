@@ -11,6 +11,7 @@ class BaseURL {
   static var coilNoDropDown = "$_baseUrl/qmi_mobile_app.hook.api.get_coil_no_dropdown?";
   static var getPipeNo = "$_baseUrl/qmi_mobile_app.hook.api.get_pipe_dropdown?";
   static var getPipeSize = "$_baseUrl/qmi_mobile_app.hook.api.get_item_dropdown?";
+  static var getProjects = "$_baseUrl/qmi_mobile_app.hook.api.get_project_dropdown?";
   static var coilIdDetail = "$_baseUrl/qmi_mobile_app.hook.api.get_coil_details?";
   static var getLastPipe = "$_baseUrl/qmi_mobile_app.hook.api.get_last_pipe_no?";
   static var getPipeDetails = "$_baseUrl/qmi_mobile_app.hook.api.get_pipe_details?";

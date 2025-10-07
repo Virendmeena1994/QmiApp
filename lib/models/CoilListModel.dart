@@ -55,6 +55,7 @@ class Responses {
   double? coilWidth;
   double? coilLength;
   double? avlQty;
+  String? qmi_u_no;
 
   Responses(
       {this.name,
@@ -62,7 +63,9 @@ class Responses {
         this.tcWeight,
         this.coilWidth,
         this.coilLength,
-        this.avlQty});
+        this.avlQty,
+        this.qmi_u_no,
+      });
 
   Responses.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -71,6 +74,7 @@ class Responses {
     coilWidth = json['coil_width'];
     coilLength = json['coil_length'];
     avlQty = json['avl_qty'];
+    qmi_u_no = json['qmi_u_no'];
   }
 
   Map<String, dynamic> toJson() {
@@ -81,6 +85,7 @@ class Responses {
     data['coil_width'] = this.coilWidth;
     data['coil_length'] = this.coilLength;
     data['avl_qty'] = this.avlQty;
+    data['qmi_u_no'] = this.qmi_u_no;
     return data;
   }
 }

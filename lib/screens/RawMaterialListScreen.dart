@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import '../Helpers/constant.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class RawMaterialListScreen extends StatefulWidget {
 
@@ -144,7 +144,7 @@ class _RawMaterialListScreen extends State<RawMaterialListScreen>{
                   ),
                 )),
             title: Text(
-              'Raw Material',
+              AppLocalizations.of(context)?.raw_mat??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -178,7 +178,7 @@ class _RawMaterialListScreen extends State<RawMaterialListScreen>{
   ]
     ),
           body: _isLoading?
-          const Column(
+           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children:  [
               Center(
@@ -189,7 +189,7 @@ class _RawMaterialListScreen extends State<RawMaterialListScreen>{
                 ),
               ),
               SizedBox(height: 20),
-              Text('Loading',
+              Text(AppLocalizations.of(context)?.loading??"",
                   style: TextStyle(
                       fontSize: 14,
                       color: Colors.black,
@@ -513,7 +513,7 @@ class _RawMaterialListScreen extends State<RawMaterialListScreen>{
                     child: Padding(
                         padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
                         child: Text(
-                          'Coils not found',
+                          AppLocalizations.of(context)?.not_found??"",
                           style: TextStyle(
                               fontSize: 20,
                               color: Colors.black,

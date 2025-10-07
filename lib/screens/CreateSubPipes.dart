@@ -15,11 +15,9 @@ import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CreateSubPipes extends StatefulWidget {
-
-
   const CreateSubPipes({Key? key}) : super(key: key);
 
   @override
@@ -27,7 +25,6 @@ class CreateSubPipes extends StatefulWidget {
 }
 
 class _CreateSubPipes extends State<CreateSubPipes> {
-
   bool checkTerms = false;
   bool _isLoading = true;
 
@@ -36,24 +33,24 @@ class _CreateSubPipes extends State<CreateSubPipes> {
   DateTime selectedDate = DateTime.now();
   var transactionDate;
   String fromDate = 'Select Date';
-  String strToken='';
-  String strUserID='';
+  String strToken = '';
+  String strUserID = '';
   List<DataRow> _rowList = [];
   List<Map<String, dynamic>> itemData = [];
   late var itemName = TextEditingController();
   late var pipeSize = TextEditingController();
   late var pipeLength = TextEditingController();
   late var remPipeLength = TextEditingController();
+  late var totalSubPipeLength = TextEditingController(text: "0");
   String initialValue = '99';
-  String userTypeId = 'Pipe Number';
+  String userTypeId = 'Select Pipe Number';
+
   var itemListName = [
     '99',
-
   ];
 
   var itemListId = [
-    'Pipe Number',
-
+    'Select Pipe Number',
   ];
   ItemGroupModel? itemGroupModel;
 
@@ -62,21 +59,21 @@ class _CreateSubPipes extends State<CreateSubPipes> {
     setState(() {
       itemData.add({
         "sub_pipe_no": "",
-        "length": "",
-        "weight": "",
+        "length": 0,
+
       });
 
       _rowList.clear();
       setState(() {
+        int rowPosition=0;
         for (int i = 0; i < itemData.length; i++) {
+          rowPosition=i;
           _rowList.add(DataRow(cells: <DataCell>[
-
-            DataCell(Center(child: Text(i.toString()))), //s sno
+           // DataCell(Center(child: Text(i.toString()))), //s sno
             DataCell(Center(child: Text(itemData[i]['sub_pipe_no']))),
-            DataCell(Center(child: Text(itemData[i]['length']))),
-            DataCell(Center(child: Text(itemData[i]['weight']))),
-            DataCell(showEditIcon: true, onTap: () async {
+            DataCell(Center(child: Text(itemData[i]['length'].toString()))),
 
+            DataCell(showEditIcon: true, onTap: () async {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               prefs.setBool('editAddOn', false);
               prefs.setBool('createAddOn', true);
@@ -94,35 +91,51 @@ class _CreateSubPipes extends State<CreateSubPipes> {
             }, Center(child: Text('Edit'))),
           ]));
         }
+        openPopup(rowPosition);
         print(_rowList.length);
       });
-
     });
   }
+
+
+  openPopup(int index) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setBool('editAddOn', false);
+    prefs.setBool('createAddOn', true);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            AddSubPipes(itemData: itemData, index: index),
+      ),
+    ).then((value) {
+      setState(() {
+        updateList(index);
+      });
+    });
+  }
+
   updateList(int position) {
     print(itemData);
 
-
-
-
     setState(() {
+
       _rowList.clear();
       for (int i = 0; i < itemData.length; i++) {
         _rowList.add(DataRow(cells: <DataCell>[
-          DataCell(Center(child: Text(i.toString()))), //s sno
+       //   DataCell(Center(child: Text(i.toString()))), //s sno
           DataCell(Center(child: Text(itemData[i]['sub_pipe_no']))),
-          DataCell(Center(child: Text(itemData[i]['length']))),
-          DataCell(Center(child: Text(itemData[i]['weight']))),
-          DataCell(showEditIcon: true, onTap: () async {
+          DataCell(Center(child: Text(itemData[i]['length'].toString()))),
 
+
+          DataCell(showEditIcon: true, onTap: () async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
             prefs.setBool('editAddOn', true);
             prefs.setBool('createAddOn', false);
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                    AddSubPipes(itemData: itemData, index: i),
+                builder: (context) => AddSubPipes(itemData: itemData, index: i),
               ),
             ).then((value) {
               setState(() {
@@ -132,10 +145,19 @@ class _CreateSubPipes extends State<CreateSubPipes> {
           }, Center(child: Text('Edit'))),
         ]));
       }
+      setState(() {
+        int intval=0;
+        int totalLength=0;
+        for (int i = 0; i < itemData.length; i++) {
+          intval = int.parse(itemData[i]['length'].toString());
+          assert(intval is int);
+          print(itemData[i]['length'].toString());
+          totalLength += intval;
+        }
+        totalSubPipeLength.text = totalLength.toString();
+      });
     });
   }
-
-
 
   Future<void> _selectDate(BuildContext context, int status) async {
     final DateTime? picked = await showDatePicker(
@@ -148,38 +170,41 @@ class _CreateSubPipes extends State<CreateSubPipes> {
         selectedDate = picked;
         transactionDate = formatDate(selectedDate, [yyyy, '-', mm, '-', dd]);
         print(transactionDate.toString());
-        if(status==1){
+        if (status == 1) {
           fromDate = transactionDate.toString();
         }
       });
     }
   }
+
   @override
   void initState() {
     super.initState();
 
     getStringValuesSF();
-
   }
 
   getStringValuesSF() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     //Return String
-    strToken= prefs.getString('userToken')??'';
-    strUserID= prefs.getString('strUserID')??'';
+    strToken = prefs.getString('userToken') ?? '';
+    strUserID = prefs.getString('strUserID') ?? '';
 
     getItemCode();
-    setState(() {
-
-    });
+    setState(() {});
   }
-
 
   Future<void> gettingItemValues() async {
     print(userTypeId);
     Dio dio = Dio();
     Response response = await dio.get(
-      BaseURL.getPipeDetails + 'sid=' + strToken + '&user_id=' + strUserID + '&pipe_no=' + userTypeId,
+      BaseURL.getPipeDetails +
+          'sid=' +
+          strToken +
+          '&user_id=' +
+          strUserID +
+          '&pipe_no=' +
+          userTypeId,
     );
 
     // Check if the request was successful (status code 200)
@@ -189,17 +214,13 @@ class _CreateSubPipes extends State<CreateSubPipes> {
       pipeSize.text = responseData['data']['response']['pipe_size'];
       pipeLength.text = responseData['data']['response']['length'].toString();
 
-
-      setState(() {
-
-      });
-
+      setState(() {});
     } else {
       // Handle the case where the request was not successful
       print('Request failed with status code: ${response.statusCode}');
     }
-
   }
+
   Future<void> getItemCode() async {
     print(BaseURL.getPipeNo + 'sid=' + strToken);
     Dio dio = Dio();
@@ -228,11 +249,7 @@ class _CreateSubPipes extends State<CreateSubPipes> {
     }
   }
 
-
-
   Future<void> createItem() async {
-
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -245,36 +262,30 @@ class _CreateSubPipes extends State<CreateSubPipes> {
           );
         });
 
-    var bodyCreate =  {
-
+    var bodyCreate = {
       "sid": strToken,
       "user_id": strUserID,
-      "data":{
-       /* "start_time": fromDate,*/
+      "data": {
+        /* "start_time": fromDate,*/
         "pipe_no": userTypeId,
         "pipe_size": pipeSize.text,
         "length": pipeLength.text,
         "sub_pipe": itemData,
-
-
       }
     };
     print(BaseURL.createSubPipes);
     print(bodyCreate.toString());
 
     Dio dio = Dio();
-    Response response = await dio.post(
-        BaseURL.createSubPipes,
-        data:jsonEncode(bodyCreate),
+    Response response = await dio.post(BaseURL.createSubPipes,
+        data: jsonEncode(bodyCreate),
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
             return status! < 500;
           },
-        )
-    );
-    try{
-
+        ));
+    try {
       Navigator.pop(context);
       var resData = response.data['data'];
       var strStatus = resData['status'];
@@ -293,12 +304,10 @@ class _CreateSubPipes extends State<CreateSubPipes> {
           gravity: ToastGravity.BOTTOM,
         );
       }
-    }
-    on DioError catch (e) {
+    } on DioError catch (e) {
       print(e.response?.data);
       print(e.response?.headers);
     }
-
   }
 
   @override
@@ -326,7 +335,7 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                   ),
                 )),
             title: Text(
-              'Sub Pipes',
+              AppLocalizations.of(context)?.sub_pipe??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -360,7 +369,7 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                     color: Colors.white,
                                     border: Border.all(color: Colors.black38),
                                     borderRadius:
-                                    BorderRadius.all(Radius.circular(3))),
+                                        BorderRadius.all(Radius.circular(3))),
                                 margin: EdgeInsets.symmetric(horizontal: 0),
                                 child: TextField(
                                   enabled: false,
@@ -375,37 +384,38 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                           color: kBlackColor),
                                       border: OutlineInputBorder(
                                           borderSide:
-                                          BorderSide(color: appColor)),
+                                              BorderSide(color: appColor)),
                                       labelText: fromDate),
                                 ),
                               ),
                             ),
                           ),
-                          SizedBox(height: 20,),
+                          SizedBox(
+                            height: 20,
+                          ),
                           Container(
-
                             decoration: BoxDecoration(
                                 color: Colors.white,
-
-                                borderRadius: BorderRadius.all(Radius.circular(3))
-                            ),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(3))),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
                               items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
                               ),
-                              dropdownButtonProps: DropdownButtonProps(color: Colors.black,),
+                              dropdownButtonProps: DropdownButtonProps(
+                                color: Colors.black,
+                              ),
                               dropdownDecoratorProps: DropDownDecoratorProps(
                                 textAlignVertical: TextAlignVertical.center,
-
                               ),
                               onChanged: (value) {
                                 setState(() {
                                   userTypeId = value.toString();
-                                  for(int i=0;i<itemListId.length;i++){
-                                    if(userTypeId==itemListId[i]){
-                                      initialValue=itemListName[i];
+                                  for (int i = 0; i < itemListId.length; i++) {
+                                    if (userTypeId == itemListId[i]) {
+                                      initialValue = itemListName[i];
                                     }
                                   }
 
@@ -413,16 +423,17 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                   print(userTypeId);
 
                                   setState(() {
-                                    itemName.text=initialValue;
+                                    itemName.text = initialValue;
                                     gettingItemValues();
                                   });
-
                                 });
                               },
                               selectedItem: userTypeId,
                             ),
                           ),
-                          SizedBox(height: 20,),
+                          SizedBox(
+                            height: 20,
+                          ),
                           Container(
                             height: 50,
                             child: TextField(
@@ -430,40 +441,25 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                               readOnly: true,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Pipe Size'),
                             ),
                           ),
-
                           const SizedBox(height: 20.0),
                           Container(
                             height: 50,
                             child: TextField(
                               controller: pipeLength,
+                              readOnly: true,
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
                                   labelText: 'Pipe Length'),
                             ),
                           ),
-
-
                           const SizedBox(height: 20.0),
-                          Container(
-                            height: 50,
-                            child: TextField(
-                              controller: remPipeLength,
-                              decoration: InputDecoration(
-                                  border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kBlackColor)
-                                  ),
-                                  labelText: 'Remaining Pipe Length'),
-                            ),
-                          ),
-                          const SizedBox(height: 20.0),
-
                           Visibility(
                             visible: true,
                             child: Card(
@@ -477,10 +473,10 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                   child: Column(
                                     children: [
                                       //SizedBox
-                                      const Align(
+                                       Align(
                                         alignment: Alignment.topLeft,
                                         child: Text(
-                                          'Sub Pipes',
+                                          AppLocalizations.of(context)?.sub_pipe??"",
                                           style: TextStyle(
                                             fontSize: 20,
                                             color: Colors.black,
@@ -497,17 +493,26 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                               showCheckboxColumn: false,
                                               sortAscending: true,
                                               border: const TableBorder(
-                                                top:  BorderSide(width: 1,color: Colors.grey),
-                                                left:  BorderSide(width: 1,color: Colors.grey),
-                                                right:  BorderSide(width: 1,color: Colors.grey),
-                                                bottom:  BorderSide(width: 1,color: Colors.grey),
-                                                verticalInside:  BorderSide(width: 1,color: Colors.grey),
-
+                                                top: BorderSide(
+                                                    width: 1,
+                                                    color: Colors.grey),
+                                                left: BorderSide(
+                                                    width: 1,
+                                                    color: Colors.grey),
+                                                right: BorderSide(
+                                                    width: 1,
+                                                    color: Colors.grey),
+                                                bottom: BorderSide(
+                                                    width: 1,
+                                                    color: Colors.grey),
+                                                verticalInside: BorderSide(
+                                                    width: 1,
+                                                    color: Colors.grey),
                                               ),
                                               columns: [
-                                                DataColumn(
+                                               /* DataColumn(
                                                   label: Text('No'),
-                                                ),
+                                                ),*/
                                                 DataColumn(
                                                   label: Text('Pipe Number'),
                                                 ),
@@ -516,28 +521,28 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                                     child: Text('Pipe Length'),
                                                   ),
                                                 ),
-                                                DataColumn(
-                                                  label: Text('Weight'),
-                                                ),
 
                                                 DataColumn(
                                                   label: IconButton(
                                                     iconSize: 20,
-                                                    icon: const Icon(Icons.settings,color: Colors.black26,),
+                                                    icon: const Icon(
+                                                      Icons.settings,
+                                                      color: Colors.black26,
+                                                    ),
                                                     onPressed: () {
                                                       // ...
                                                     },
                                                   ),
                                                 ),
                                               ],
-                                              rows: _rowList)
-                                      ),//Text
+                                              rows: _rowList)), //Text
                                       const SizedBox(
                                         height: 10,
                                       ),
 
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
                                           Padding(
                                             padding: EdgeInsets.only(top: 30),
@@ -546,8 +551,8 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                               height: 40,
                                               width: 110,
                                               child: ElevatedButton(
-                                                child: const Text(
-                                                  'Add',
+                                                child:  Text(
+                                                  AppLocalizations.of(context)?.add??'',
                                                   style: TextStyle(
                                                     fontSize: 15,
                                                     color: Colors.white,
@@ -559,13 +564,14 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                                   // primary: Colors.purple,
                                                   primary: Colors.grey,
                                                   shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(25)),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              25)),
                                                 ),
                                                 onPressed: () {
                                                   setState(() {
                                                     _addRow();
                                                   });
-
                                                 },
                                               ),
                                             ),
@@ -580,8 +586,8 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                               height: 40,
                                               width: 110,
                                               child: ElevatedButton(
-                                                child: const Text(
-                                                  'Remove',
+                                                child:  Text(
+                                                  AppLocalizations.of(context)?.remove??'',
                                                   style: TextStyle(
                                                     fontSize: 15,
                                                     color: Colors.white,
@@ -593,30 +599,50 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                                   // primary: Colors.purple,
                                                   primary: Colors.grey,
                                                   shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(25)),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              25)),
                                                 ),
                                                 onPressed: () {
-
                                                   setState(() {
+
                                                     _rowList.removeLast();
                                                     itemData.removeLast();
-
+                                                    int intval=0;
+                                                    int totalLength=0;
+                                                    for (int i = 0; i < itemData.length; i++) {
+                                                      intval = int.parse(itemData[i]['length'].toString());
+                                                      assert(intval is int);
+                                                      print(itemData[i]['length'].toString());
+                                                      totalLength += intval;
+                                                    }
+                                                    totalSubPipeLength.text = totalLength.toString();
                                                   });
-
                                                 },
                                               ),
                                             ),
                                           ),
                                         ],
-                                      )//SizedBox
-
+                                      ) //SizedBox
                                     ],
                                   ), //Column
                                 ), //Padding
                               ), //SizedBox
                             ),
                           ),
-
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: totalSubPipeLength,
+                              readOnly: true,
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide:
+                                          BorderSide(color: kBlackColor)),
+                                  labelText: 'Total sub-pipe length'),
+                            ),
+                          ),
                           const SizedBox(height: 20.0),
                           Visibility(
                             visible: true,
@@ -627,8 +653,8 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                 width: double.infinity,
                                 height: 45,
                                 child: ElevatedButton(
-                                  child: const Text(
-                                    'Create',
+                                  child: Text(
+                                    AppLocalizations.of(context)?.create??'',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,
@@ -640,17 +666,33 @@ class _CreateSubPipes extends State<CreateSubPipes> {
                                     // primary: Colors.purple,
                                     primary: kBlackColor,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(25)),
+                                        borderRadius:
+                                            BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
+                                    double getPipeLength=0;
+                                    double totalSubPipes=0;
+                                    getPipeLength = double.parse(pipeLength.text);
+                                    assert(getPipeLength is double);
+                                    totalSubPipes = double.parse(totalSubPipeLength.text);
+                                    assert(totalSubPipes is double);
+                                    if(getPipeLength<totalSubPipes){
 
-                                    createItem();
+                                      Fluttertoast.showToast(
+                                        msg: 'Total Sub pipe length is greater',
+                                        toastLength: Toast.LENGTH_SHORT,
+                                        gravity: ToastGravity.BOTTOM,
+                                      );
+                                    }
+                                    else{
+                                      createItem();
+                                    }
+
                                   },
                                 ),
                               ),
                             ),
                           ),
-
                         ]),
                       ),
                     ],

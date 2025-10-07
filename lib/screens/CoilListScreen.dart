@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import '../Helpers/constant.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CoilListScreen extends StatefulWidget {
 
@@ -112,7 +112,7 @@ class _CoilListScreen extends State<CoilListScreen>{
                   ),
                 )),
             title: Text(
-              'Coils',
+              AppLocalizations.of(context)?.coils??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -146,7 +146,7 @@ class _CoilListScreen extends State<CoilListScreen>{
   ]
     ),
           body: _isLoading?
-          const Column(
+           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children:  [
               Center(
@@ -157,7 +157,7 @@ class _CoilListScreen extends State<CoilListScreen>{
                 ),
               ),
               SizedBox(height: 20),
-              Text('Loading',
+              Text(AppLocalizations.of(context)?.loading??"",
                   style: TextStyle(
                       fontSize: 14,
                       color: Colors.black,
@@ -488,6 +488,50 @@ class _CoilListScreen extends State<CoilListScreen>{
 
                                                           ],
                                                         ),
+                                                        Row(
+                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          children: <Widget>[
+
+                                                            Container(
+                                                              height: 40,
+                                                              child: Padding(
+                                                                padding: EdgeInsets.only(right: 10),
+                                                                child: Align(
+                                                                  alignment: Alignment.centerLeft,
+                                                                  child: Text('Qmi U No :',
+                                                                    style:
+                                                                    TextStyle(
+                                                                      fontSize: 18,
+                                                                      color: Colors.black,
+                                                                      fontFamily: 'Roboto',
+                                                                      fontWeight: FontWeight.w500,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            Container(
+                                                              height: 40,
+                                                              child: Padding(
+                                                                padding: EdgeInsets.only(right: 10),
+                                                                child: Align(
+                                                                  alignment: Alignment.centerLeft,
+                                                                  child: Text(itemListModel?.data?.response?[index].qmi_u_no.toString()??'',
+                                                                    style:
+                                                                    TextStyle(
+                                                                      fontSize: 16,
+                                                                      color: Colors.grey,
+                                                                      fontFamily: 'Roboto',
+                                                                      fontWeight: FontWeight.w400,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+
+
+                                                          ],
+                                                        ),
                                                       ],
 
                                                     ),
@@ -556,7 +600,7 @@ class _CoilListScreen extends State<CoilListScreen>{
                     child: Padding(
                         padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
                         child: Text(
-                          'Coils not found',
+                          AppLocalizations.of(context)?.not_found??"",
                           style: TextStyle(
                               fontSize: 20,
                               color: Colors.black,

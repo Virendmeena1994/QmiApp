@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../helpers/constant.dart';
 import '../services/BaseURL.dart';
 import 'LoginScreen.dart';
@@ -163,7 +163,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           Padding(
                             padding: EdgeInsets.only(top: 0, left: 0),
                             child: Text(
-                              "Forgot Your Password",
+                              AppLocalizations.of(context)?.forgot_password??'',
                               style: TextStyle(
                                 fontSize: 20,
                                 color: Colors.black,
@@ -179,7 +179,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide(color: appColor)),
-                                  labelText: 'Email'),
+                                  labelText: AppLocalizations.of(context)?.email),
                             ),
                           ),
                           const SizedBox(height: 20.0),
@@ -193,7 +193,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               height: 45,
                               child:  ElevatedButton(
                                 child:  Text(
-                                  'Reset Password',
+                                  AppLocalizations.of(context)?.reset_password??'',
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.white,
@@ -226,8 +226,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                                 Padding(padding: EdgeInsets.only(left: 5),
                                   child: TextButton(
-                                    child: const Text(
-                                      'Back to Login',
+                                    child:  Text(
+                                      AppLocalizations.of(context)?.back_to_login??'',
                                       style: TextStyle(
                                         fontSize: 15,
                                         color: Colors.blueAccent,

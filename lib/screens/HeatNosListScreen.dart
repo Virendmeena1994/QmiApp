@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../services/BaseURL.dart';
 import '../Helpers/constant.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class HeatNosListScreen extends StatefulWidget {
 
@@ -113,7 +113,7 @@ class _HeatNosListScreen extends State<HeatNosListScreen>{
                   ),
                 )),
             title: Text(
-              'Heat Nos',
+              AppLocalizations.of(context)?.heat_nos??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -147,7 +147,7 @@ class _HeatNosListScreen extends State<HeatNosListScreen>{
   ]
     ),
           body: _isLoading?
-          const Column(
+           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children:  [
               Center(
@@ -158,7 +158,7 @@ class _HeatNosListScreen extends State<HeatNosListScreen>{
                 ),
               ),
               SizedBox(height: 20),
-              Text('Loading',
+              Text(AppLocalizations.of(context)?.loading??"",
                   style: TextStyle(
                       fontSize: 14,
                       color: Colors.black,
@@ -426,7 +426,7 @@ class _HeatNosListScreen extends State<HeatNosListScreen>{
                     child: Padding(
                         padding: EdgeInsets.only(left: 20,right: 20, top: 40,bottom: 40),
                         child: Text(
-                          'Heat Nos not found',
+                          AppLocalizations.of(context)?.not_found??"",
                           style: TextStyle(
                               fontSize: 20,
                               color: Colors.black,

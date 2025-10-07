@@ -8,12 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart';
 import 'package:qmi_app/screens/AddRawMaterailCoil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/APIService.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 class AddRawMaterialScreen extends StatefulWidget {
@@ -43,13 +45,13 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
   late var heatNos = TextEditingController();
   late var quantity = TextEditingController();
   String initialValue = '99';
-  String userTypeId = 'Coil';
+  String userTypeId = 'Select Coil';
   var itemListName = [
     '99',
   ];
 
   var itemListId = [
-    'Coil',
+    'Select Coil',
   ];
   ItemGroupModel? itemGroupModel;
 
@@ -148,7 +150,11 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
   @override
   void initState() {
     super.initState();
-
+    var now = DateTime.now();
+    var formatter = DateFormat('yyyy-MM-dd');
+    transactionDate = formatter.format(now);
+    print(transactionDate); // 2016-01-25
+    fromDate=transactionDate.toString();
     getStringValuesSF();
 
   }
@@ -316,7 +322,7 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
                   ),
                 )),
             title: Text(
-              'Raw Material',
+              AppLocalizations.of(context)?.raw_mat??"",
               style: TextStyle(
                   fontSize: 20,
                   color: Colors.white,
@@ -381,6 +387,7 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
                             ),
                             margin: EdgeInsets.symmetric(horizontal: 0),
                             child: DropdownSearch<String>(
+
                               items: itemListId,
                               popupProps: PopupProps.menu(
                                 showSearchBox: true,
@@ -600,8 +607,8 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
                                 width: double.infinity,
                                 height: 45,
                                 child: ElevatedButton(
-                                  child: const Text(
-                                    'Create',
+                                  child: Text(
+                                    AppLocalizations.of(context)?.create??'',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,
@@ -616,7 +623,17 @@ class _AddRawMaterialScreen extends State<AddRawMaterialScreen> {
                                         borderRadius: BorderRadius.circular(25)),
                                   ),
                                   onPressed: () {
-                                    createItem();
+                                    if(userTypeId=="Select Coil"){
+                                      Fluttertoast.showToast(
+                                        msg: 'Please select coil',
+                                        toastLength: Toast.LENGTH_SHORT,
+                                        gravity: ToastGravity.BOTTOM,
+                                      );
+                                    }
+                                    else{
+                                      createItem();
+                                    }
+
                                   },
                                 ),
                               ),

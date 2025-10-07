@@ -1,10 +1,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
+import 'package:qmi_app/screens/SelectLanguageScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/constant.dart';
 import 'LoginScreen.dart';
+import 'BottomNavScreen.dart';
 
 
 class SplashScreen extends StatefulWidget {
@@ -19,29 +22,55 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
 
+
     super.initState();
     init();
   }
 
-  final Future<SharedPreferences> _prefs = SharedPreferences.getInstance();
+
   Future<void> init() async {
     await Future.delayed(const Duration(seconds: 3));
-    final SharedPreferences prefs = await _prefs;
-   // finish(context);
-    /*bool isConnected = await SimpleConnectionChecker.isConnectedToInternet();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String loginDate = prefs.getString('loginTime') ?? '';
+    print("loginTime"+" "+loginDate);
 
-    if (isConnected && prefs.getBool('autoLogin') == true) {
-      const Home().launch(context, isNewTask: true);
-    } else {
-      const OnBoard().launch(context, isNewTask: true);
-    }*/
-   
-    Navigator.push(context,MaterialPageRoute(builder: (context) => LoginScreen()));
+    var now = DateTime.now();
+    var formatter = DateFormat('yyyy-MM-dd h:mm a');
+    String currentTime = formatter.format(now);
+    print("currentTime"+" "+currentTime);
 
+
+    if(loginDate.isEmpty){
+
+      Navigator.pushAndRemoveUntil(context,MaterialPageRoute(builder: (context) => SelectLanguageScreen()),ModalRoute.withName("/HOME"));
+    }
+    else{
+      DateTime time1 = formatter.parse(loginDate);
+      DateTime time2 = formatter.parse(currentTime);
+
+      Duration difference = time2.difference(time1);
+
+      int hoursDifference = difference.inHours;
+      int minutesDifference = difference.inMinutes % 60;
+      print('Difference: $hoursDifference hours and $minutesDifference minutes');
+
+      if(hoursDifference>=12){
+
+        Navigator.pushAndRemoveUntil(context,MaterialPageRoute(builder: (context) => SelectLanguageScreen()),ModalRoute.withName("/HOME"));
+      }
+      else {
+
+        Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (context) => BottomNavScreen()),
+            ModalRoute.withName("/HOME"));
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+
    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
     return Scaffold(
       body: Scaffold(
@@ -49,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen> {
             fit: StackFit.expand,
             children: <Widget>[
               Container(
-                color: Colors.blueAccent,
+                color: Colors.white,
               ),
 
               Center(
@@ -60,27 +89,44 @@ class _SplashScreenState extends State<SplashScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
 
-                        Lottie.asset(
+                        /*Lottie.asset(
                           'assets/images/splash_animation.json',
                           width: 300,
                           height: 300,
                           fit: BoxFit.fill,
-                        )
+                        )*/
+
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 30),
+                            child: Container(
+                              width: 230,
+                              height: 230,
+                              decoration: const BoxDecoration(
+                                image: DecorationImage(
+                                  image: AssetImage("assets/images/logo.png"),
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Padding(
-                          padding:  EdgeInsets.only(top: 10.0),
+                          padding:  EdgeInsets.only(top: 20.0),
                           child: Container(
                             width: 350,
                             child: Text(
-                              "Welcome to QMI App",
+                              "QMIPL App",
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 22,
-                                color: Colors.white,
+                                color: Colors.black,
                                 fontFamily: 'Lato',
                                   fontWeight: FontWeight.w700),
                             ),

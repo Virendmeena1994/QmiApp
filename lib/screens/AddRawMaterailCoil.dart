@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/constant.dart';
 import '../../services/BaseURL.dart';
 import '../models/ItemGroupModel.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 class AddRawMaterailCoil extends StatefulWidget {
   List<Map<String, dynamic>> itemData = [];
@@ -28,11 +30,12 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
   late var itemName = TextEditingController();
   late var heatNos = TextEditingController();
   late var quantity = TextEditingController();
+  late var usedqty = TextEditingController();
   var itemNumber;
   String strToken = '';
   String strUserID = '';
   String initialValue = '99';
-  String userTypeId = 'Coil';
+  String userTypeId = 'Select Coil';
   bool strEditAddOn=false;
   bool strCreateAddOn=false;
 
@@ -41,7 +44,7 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
   ];
 
   var itemListId = [
-    'Coil',
+    'Select Coil',
   ];
   ItemGroupModel? itemGroupModel;
 
@@ -66,6 +69,7 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
       userTypeId=itemData[itemNumber]['coil_no'];
       heatNos.text=itemData[itemNumber]['heat_no'];
       quantity.text=itemData[itemNumber]['avl_qty'].toString();
+      usedqty.text=itemData[itemNumber]['qty_used'].toString();
 
     }
 
@@ -255,6 +259,20 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
                                   labelText: 'Avl Quantity'),
                             ),
                           ),
+
+                          const SizedBox(height: 20.0),
+                          Container(
+                            height: 50,
+                            child: TextField(
+                              controller: usedqty,
+
+                              decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: kBlackColor)
+                                  ),
+                                  labelText: 'Used Quantity'),
+                            ),
+                          ),
                           Padding(
                             padding: EdgeInsets.only(top: 30),
                             child: Container(
@@ -262,8 +280,8 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
                               width: double.infinity,
                               height: 45,
                               child: ElevatedButton(
-                                child: const Text(
-                                  'Save',
+                                child:  Text(
+                                  AppLocalizations.of(context)?.save??'',
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.white,
@@ -284,6 +302,7 @@ class _AddRawMaterailCoil extends State<AddRawMaterailCoil> {
                                       (itemData[i]['coil_no']=userTypeId);
                                       (itemData[i]['heat_no']=heatNos.text);
                                       (itemData[i]['avl_qty']=quantity.text);
+                                      (itemData[i]['qty_used']=usedqty.text);
                                     }
                                   }
 
